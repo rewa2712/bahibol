@@ -1,0 +1,16 @@
+services:
+  bahibol:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: "8000"
+      BAHIBOL_DB: /data/bahibol.db
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+    volumes:
+      - bahibol-data:/data
+    restart: unless-stopped
+
+volumes:
+  bahibol-data:

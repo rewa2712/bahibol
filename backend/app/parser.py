@@ -171,6 +171,16 @@ WORD_AMOUNT_RE = re.compile(
 WORD_PAYMENT_RE = re.compile(
     rf"\b((?:(?:{_NUMBER_WORDS})\s+){{0,5}}(?:{_NUMBER_WORDS}))\s*(?:de\s+diye|de\s+diya|jama|vasool|chuka)\b"
 )
+# "500 udhaar" / "paanch sau diye" with no "rupaye". The cue stays in the
+# sentence so intent detection still sees udhaar, jama, or diye.
+_LEDGER_CUE = r"udhaar|udhar|jama|diye|diya|de|ka"
+DIGIT_CUE_RE = re.compile(rf"\b(\d{{1,7}}(?:\.\d+)?)\s+(?:{_LEDGER_CUE})\b")
+WORD_CUE_RE = re.compile(
+    rf"\b((?:(?:{_NUMBER_WORDS})\s+){{0,5}}(?:{_NUMBER_WORDS}))\s+(?:{_LEDGER_CUE})\b"
+)
+_BARE_WORD_AMOUNT_RE = re.compile(
+    rf"^(?:(?:{_NUMBER_WORDS})\s+){{0,5}}(?:{_NUMBER_WORDS})$"
+)
 
 QTY_TOKEN = (
     r"(?:\d+(?:\.\d+)?|ek|do|teen|tin|char|chaar|paanch|panch|che|chhe|chhah|"
@@ -252,6 +262,9 @@ class Parsed:
 
 def normalize(text: str) -> str:
     lowered = text.lower().replace("₹", " rs ")
+    # "500/-" is the usual kirana way to write rupees. Keep it as a currency mark
+    # before the punctuation strip turns the slash into a space.
+    lowered = lowered.replace("/-", " rs ")
     lowered = lowered.replace("।", " ").replace("?", " ").replace("!", " ")
     lowered = lowered.replace(",", " , ")
     lowered = re.sub(r"[^a-z0-9\s,.'']", " ", lowered)
@@ -326,7 +339,39 @@ def extract_amount(text: str) -> tuple[int | None, str]:
             if keep_tail:
                 return amount, _blank(text, match.start(1), match.end(1))
             return amount, _blank(text, match.start(), match.end())
+    # No currency word: "500 udhaar", "200 diye", "150 ka saman", "paanch sau udhaar".
+    # A quantity ("2 kilo", "ek packet") does not match because the next word is a unit.
+    match = DIGIT_CUE_RE.search(text)
+    if match:
+        amount = _clean_amount(float(match.group(1)))
+        if amount is not None:
+            return amount, _blank(text, match.start(1), match.end(1))
+    for match in WORD_CUE_RE.finditer(text):
+        amount = words_to_number(match.group(1))
+        if amount is None:
+            continue
+        return amount, _blank(text, match.start(1), match.end(1))
+    bare = _bare_amount(text)
+    if bare is not None:
+        return bare, ""
     return None, text
+
+
+def _bare_amount(text: str) -> int | None:
+    """A whole utterance that is only a sum: '500', 'paanch sau', '500 rs'.
+
+    A bare four-digit year is left alone. '500/-' and '₹500' are already
+    rewritten to an 'rs' phrase by normalize(), so they hit the currency
+    patterns above.
+    """
+    compact = text.strip(" ,")
+    if re.fullmatch(r"\d{1,7}(?:\.\d+)?", compact):
+        if re.fullmatch(r"(19|20)\d{2}", compact):
+            return None
+        return _clean_amount(float(compact))
+    if _BARE_WORD_AMOUNT_RE.fullmatch(compact):
+        return words_to_number(compact)
+    return None
 
 
 def _blank(text: str, start: int, end: int) -> str:

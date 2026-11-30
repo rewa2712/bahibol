@@ -10,6 +10,16 @@ def _say(text: str) -> dict:
     return handle_text(text)
 
 
+def test_udhaar_without_rupaye_is_posted():
+    result = _say("Sharma ji ko 500 udhaar")
+    assert result["assistant_message"]["text"] == (
+        "Naya khata Sharma ji. Sharma ji ke khate mein 500 jod diye, ab total 500"
+    )
+    assert result["parsed"]["intent"] == "credit"
+    assert result["parsed"]["amount"] == 500
+    assert balance_of(_id("Sharma ji")) == 500
+
+
 def test_sample_credit_lands_on_one_thousand_one_fifty():
     seed_demo()
     result = _say("Sharma ji ko 2 kilo cheeni aur ek Fortune tel, 240 rupaye udhaar")

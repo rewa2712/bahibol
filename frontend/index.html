@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07382c">
+  <title>BahiBol — bol ke likho khata</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307382c'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36' fill='%23f4e3b2'%3E%E0%A4%AC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">ब</span>
+        <div>
+          <h1>BahiBol</h1>
+          <p class="tag">Bol ke likho khata</p>
+        </div>
+      </div>
+      <div class="due-chip" id="due-chip">
+        <span>Kul baaki</span>
+        <strong id="due-total">—</strong>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden>
+      <p><strong>DEMO MODE.</strong> Gemini key set nahi hai. Sample phrase ya typing se poora khata chalta hai.</p>
+      <button type="button" id="reset-demo" class="banner-btn">Demo wapas lao</button>
+    </div>
+
+    <nav class="tabs" aria-label="Screen">
+      <button type="button" class="tab active" id="tab-chat" data-screen="chat">Baat</button>
+      <button type="button" class="tab" id="tab-ledger" data-screen="ledger">Khata</button>
+    </nav>
+
+    <main>
+      <section id="screen-chat" class="screen">
+        <div id="feed" class="feed" aria-live="polite"></div>
+        <div class="composer">
+          <div id="samples" class="samples" aria-label="Sample phrases"></div>
+          <div class="talk-row">
+            <button type="button" id="mic" class="mic" aria-pressed="false" aria-label="Daba kar boliye">
+              <span class="mic-icon" aria-hidden="true"></span>
+            </button>
+            <p id="mic-hint" class="mic-hint">Daba kar boliye</p>
+            <button type="button" id="mute" class="ghost" aria-pressed="false">Awaaz on</button>
+          </div>
+          <form id="composer" class="type-row">
+            <label class="sr" for="typed">Likh kar bhejo</label>
+            <input id="typed" name="text" autocomplete="off" enterkeyhint="send" placeholder="Likho: Sharma ji ko 200 rupaye udhaar">
+            <button type="submit" class="send" id="send">Bhejo</button>
+          </form>
+          <button type="button" id="undo-btn" class="text-btn">Aakhri entry hatao</button>
+        </div>
+      </section>
+
+      <section id="screen-ledger" class="screen" hidden>
+        <div class="ledger-head">
+          <h2>Khata</h2>
+          <p>Jo laal hai, woh baaki hai.</p>
+        </div>
+        <div id="ledger" class="ledger"></div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
